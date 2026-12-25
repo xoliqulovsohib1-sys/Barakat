@@ -8,6 +8,8 @@ import {Today,Plan,addTaskUI} from './tasks.jsx';
 import {Focus,boot,MiniRun,notify,getRun} from './focus.jsx';
 import {Money,VoiceSheet} from './money.jsx';
 import {Me,Onboard} from './me.jsx';
+import {Wins} from './drive.jsx';
+import * as V from './drive.js';
 const T=[['today','Bugun','today',Today],['plan','Reja','inbox',Plan],['focus','Fokus','timer',Focus],['money','Pul','wallet',Money],['me','Men','me',Me]];
 function theme(){const d=S.set.theme==='dark'||(S.set.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.classList.toggle('dark',d);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0E0A16':'#F1EFF7'}
 const told=new Set();
@@ -23,8 +25,8 @@ function App(){
   return<>{T.map(([k,n,ic,C])=><main key={k} id={'t-'+k} class={'tab '+(t===k?'on':'')} hidden={t!==k}>{seen[k]&&(t===k||1)&&<C/>}</main>)}
     <div class="tb-w">{t!=='focus'&&t!=='me'&&<><button class="fab m" aria-label="Ovoz bilan yozish" onClick={()=>ui.sheet(VoiceSheet)}><I n="mic" s={23}/></button><button class="fab" aria-label={t==='money'?'Pul yozuvi qoʻshish':'Vazifa qoʻshish'} onClick={()=>addTaskUI(t==='today'?{due:U.today()}:{},t==='money'?'money':'task')}><I n="plus" s={30} w={2.4}/></button></>}<nav class="tabs" aria-label="Boʻlimlar">{T.map(([k,n,ic])=><button key={k} class={t===k?'on':''} aria-current={t===k?'page':undefined} onClick={()=>go(k)}><I n={ic} s={25} w={t===k?2.1:1.8}/>{n}{k==='today'&&late>0&&<b>{late>99?'99+':late}</b>}</button>)}</nav></div>
     {S.mem&&<div class="warn r" style={{position:'absolute',top:'calc(var(--st) + 6px)',left:'12px',right:'12px',zIndex:9}}><I n="shield" s={20}/><span>Bu oynada maʼlumot saqlanmaydi (maxfiy rejim). Oddiy oynada oching.</span></div>}
-    <MiniRun/><Layers/><Toasts/></>;
+    <MiniRun/><Layers/><Toasts/><Wins/></>;
 }
 render(<App/>,document.getElementById('app'));
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});let f=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(f)ui.toast('Yangi versiya tayyor. Ilovani qayta oching');f=true})}
-window.__b={S,L,U,P,list};
+window.__b={S,L,U,P,V,list};

@@ -22,6 +22,7 @@ export function fmtDay(s,o={}){
   const d=D(s),y=d.getFullYear()!==new Date().getFullYear()?` ${d.getFullYear()}`:'';
   return`${d.getDate()}-${o.long?MONTHS[d.getMonth()]:MON[d.getMonth()]}${y}`;
 }
+export const till=(s,m)=>{const d=D(s),y=d.getFullYear()!==new Date().getFullYear()?`${d.getFullYear()}-yil `:'';return`${y}${d.getDate()}-${MONTHS[d.getMonth()]}gacha`};
 export const fmtLong=s=>{const d=D(s);return`${DAYS[dow(s)-1]}, ${d.getDate()}-${MONTHS[d.getMonth()]}`};
 export const fmtMin=m=>{m=Math.round(m);if(m<60)return`${m} daq`;const h=Math.floor(m/60),r=m%60;return r?`${h} soat ${r} daq`:`${h} soat`};
 export const fmtH=m=>m<60?`${Math.round(m)} daq`:`${(m/60).toFixed(m<600?1:0).replace('.0','').replace('.',',')} soat`;

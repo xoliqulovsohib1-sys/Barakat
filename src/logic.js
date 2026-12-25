@@ -1,6 +1,7 @@
 import {S,list,put,del,patch,setting,cached,putMany} from './store.js';
 import {today,addD,addM,D,iso,dow,weekStart,monthStart,monthEnd,diffD,sum,group,uid,norm,fmtMin,num,money,short} from './util.js';
 import {advance,parseTask} from './parse.js';
+import {onIncome} from './sci.js';
 // ---------- vazifalar ----------
 export const open=()=>cached('open',()=>list('tasks').filter(t=>!t.done&&!t.trash));
 const PR=t=>t.pri||4;
@@ -24,12 +25,14 @@ export function addTask(text,extra={},ignore=[]){
 const TP={1:20,2:12,3:8,4:5};
 export function complete(id){
   const t=S.tasks.get(id);if(!t)return null;const d=today(),prev={...t};let ref;
-  if(t.rec){ref=`t:${id}:${d}:${(t.log||[]).length}`;put('tasks',{...t,due:advance(t.rec,t.due||d),log:[...(t.log||[]),d],top:null,subs:(t.subs||[]).map(s=>({...s,done:false}))})}
+  if(t.rec){ref=`t:${id}:${d}:${(t.log||[]).length}`;put('tasks',{...t,due:advance(t.rec,t.due||d),log:[...(t.log||[]),d],top:null,resume:'',subs:(t.subs||[]).map(s=>({...s,done:false}))})}
   else{ref='t:'+id;put('tasks',{...t,done:d,doneAt:Date.now()})}
   earn('task',TP[PR(t)],t.title,ref);checkTop();
-  return()=>{put('tasks',prev);del('ledger','task|'+ref);checkTop()};
+  const dy=S.days.get(d),mn=dy&&dy.main===id&&!dy.won;if(mn){put('days',{...dy,won:Date.now()});earn('main',30,'Bosh ish bajarildi',d)}
+  return()=>{put('tasks',prev);del('ledger','task|'+ref);checkTop();if(mn)unwin(d)};
 }
-export function reopen(id){const t=S.tasks.get(id);put('tasks',{...t,done:null,doneAt:null});del('ledger','task|t:'+id);checkTop()}
+const unwin=d=>{const y=S.days.get(d);if(y)put('days',{...y,won:null});del('ledger','main|'+d)};
+export function reopen(id){const t=S.tasks.get(id),y=S.days.get(today());if(y&&y.main===id&&y.won)unwin(today());put('tasks',{...t,done:null,doneAt:null});del('ledger','task|t:'+id);checkTop()}
 export const top3=()=>cached('top3',()=>list('tasks').filter(t=>t.top===today()&&!t.trash));
 function checkTop(){const a=top3(),k='top|'+today();if(a.length>=1&&a.every(t=>t.done)){if(!S.ledger.has(k))earn('top',10*a.length,'Kunning asosiy ishlari',today())}else if(S.ledger.has(k))del('ledger',k)}
 export function trash(id){const t=S.tasks.get(id);put('tasks',{...t,trash:Date.now()});return()=>put('tasks',t)}
@@ -75,16 +78,17 @@ export function saveTx(x){
   if((t.kind==='repayIn'||t.kind==='repayOut')&&!t.debtId){const dir=t.kind==='repayIn'?'lend':'borrow';const d=list('debts').find(d=>d.dir===dir&&debtLeft(d)>0&&norm(d.person).startsWith(norm(x.person||'§').slice(0,5)));if(d){t.debtId=d.id;t.note=d.person}else t.kind=t.kind==='repayIn'?'in':'out'}
   ensureLabels(t.labels||[]);put('txs',t);if(t.acc!==S.set.lastAcc)setting({lastAcc:t.acc});
   const k='log|'+today();if(!S.ledger.has(k))earn('log',5,'Pul hisobi yuritildi',today());
+  if(t.kind==='in'&&Math.abs(diffD(today(),t.date))<=3)onIncome(t);
   return t;
 }
-export function delTx(id){const t=S.txs.get(id);if(!t)return()=>{};const d=t.debtId&&S.debts.get(t.debtId);del('txs',id);if(d&&(t.kind==='lend'||t.kind==='borrow'))del('debts',d.id);return()=>{put('txs',t);if(d)put('debts',d)}}
+export function delTx(id){const t=S.txs.get(id);if(!t)return()=>{};const d=t.debtId&&S.debts.get(t.debtId);del('txs',id);const sf=S.planned.get('sf|'+id);if(sf&&!sf.done)del('planned',sf.id);if(d&&(t.kind==='lend'||t.kind==='borrow'))del('debts',d.id);return()=>{put('txs',t);if(sf&&!sf.done)put('planned',sf);if(d)put('debts',d)}}
 export const debtPaid=d=>sum(list('txs').filter(t=>t.debtId===d.id&&(t.kind==='repayIn'||t.kind==='repayOut')),t=>t.amount);
 export const debtLeft=d=>Math.max(0,d.amount-debtPaid(d));
 export const debtsOpen=()=>cached('debts',()=>list('debts').map(d=>({...d,left:debtLeft(d)})).filter(d=>d.left>0&&!d.closed).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1));
 export function learn(note,cid){const w=norm(note).split(/\s+/).filter(x=>x.length>3)[0];if(w)setting({learn:{...(S.set.learn||{}),[w]:cid}})}
 export function limitState(){const a=monthStart(today()),b=monthEnd(today()),st=moneyStats(a,b);return list('limits').map(l=>{const c=st.outCats.find(x=>x.k===l.id);const all=l.id==='all';const used=all?st.out:c?c.sum:0;return{...l,used,p:l.amount?used/l.amount:0}}).sort((x,y)=>y.p-x.p)}
 export const plannedOpen=()=>cached('plan',()=>list('planned').filter(p=>!p.done).sort((a,b)=>a.due<b.due?-1:1));
-export function payPlanned(p){const t=saveTx({kind:p.kind,amount:p.amount,cur:p.cur,cat:p.cat,note:p.name,date:today()});if(p.rec)put('planned',{...p,due:advance(p.rec,p.due)});else put('planned',{...p,done:today()});return()=>{del('txs',t.id);put('planned',p)}}
+export function payPlanned(p){const t=saveTx({kind:p.kind,amount:p.amount,cur:p.cur,cat:p.cat,note:p.name,date:today(),...(p.acc?{acc:p.acc}:{}),...(p.toAcc?{toAcc:p.toAcc}:{})});if(p.rec)put('planned',{...p,due:advance(p.rec,p.due)});else put('planned',{...p,done:today()});return()=>{del('txs',t.id);put('planned',p)}}
 // ---------- davrlar ----------
 export function period(k,off=0){const t=today();
   if(k==='day'){const d=addD(t,off);return[d,d]}
@@ -108,16 +112,17 @@ export function missions(){const w=weekStart(today()),b=addD(w,6),av=weekAvg();c
   const cl=sessBetween(w,b).filter(s=>s.clean).length;
   const a=[{id:'f',name:`${Math.round(f/6)/10} soat fokus`.replace('.',','),v:sum(sessBetween(w,b),s=>s.min),t:f,b:80},{id:'t',name:`${tk} ta vazifa`,v:td,t:tk,b:60},{id:'l',name:'5 kun pul hisobi',v:lg,t:5,b:40},{id:'c',name:'5 ta chalgʻimagan seans',v:cl,t:5,b:60}];
   return a.map(m=>({...m,done:m.v>=m.t,ref:w+m.id,claimed:S.ledger.has('mission|'+w+m.id)}))}
-export function goalValue(g){
-  const a=g.from,b=today();const lf=x=>!g.filter||(g.filter[0]==='@'?(x.labels||[]).includes(g.filter.slice(1)):x.projectId===g.filter);
+export function goalValue(g,b=today()){
+  const a=g.from;if(b<a)return 0;const lf=x=>!g.filter||(g.filter[0]==='@'?(x.labels||[]).includes(g.filter.slice(1)):x.projectId===g.filter);
   if(g.metric==='focus')return sum(sessBetween(a,b).filter(lf),s=>s.min)/60;
   if(g.metric==='pom')return sessBetween(a,b).filter(lf).length;
-  if(g.metric==='tasks'){let n=0;for(const t of list('tasks')){if(t.trash||!lf(t))continue;if(t.done&&t.done>=a)n++;n+=(t.log||[]).filter(d=>d>=a).length}return n}
+  if(g.metric==='tasks'){let n=0;for(const t of list('tasks')){if(t.trash||!lf(t))continue;if(t.done&&t.done>=a&&t.done<=b)n++;n+=(t.log||[]).filter(d=>d>=a&&d<=b).length}return n}
   if(g.metric==='save'){const s=moneyStats(a,b);return Math.max(0,s.net)}
   if(g.metric==='income')return moneyStats(a,b,g.filter&&g.filter[0]==='@'?t=>(t.labels||[]).includes(g.filter.slice(1)):null).in;
   if(g.metric==='days'){let n=0,d=a;while(d<=b){if(active(d))n++;d=addD(d,1)}return n}
-  return+g.manual||0;
+  const h=(g.hist||[]).filter(x=>x.d<=b);return h.length?h[h.length-1].v:b>=today()?+g.manual||0:0;
 }
+export const unit=g=>g.metric==='manual'?g.unit||'':METRIC[g.metric].u;
 export const METRIC={focus:{n:'Fokus soati',u:'soat'},pom:{n:'Pomodoro soni',u:'pomodoro'},tasks:{n:'Bajarilgan vazifa',u:'vazifa'},save:{n:'Yigʻilgan pul (kirim − chiqim)',u:'soʻm'},income:{n:'Kirim',u:'soʻm'},days:{n:'Faol kunlar',u:'kun'},manual:{n:'Oʻzim yangilayman',u:''}};
 export const fmtGoal=(g,v)=>g.metric==='save'||g.metric==='income'?short(v):(num(Math.floor(v*10)/10).replace(/0$/,m=>m)).replace(/,(\d)0$/,',$1');
 export function pactState(p){const v=p.metric==='pom'?sessBetween(p.from,p.to).length:p.metric==='focus'?sum(sessBetween(p.from,p.to),s=>s.min)/60:(()=>{let n=0,d=p.from;while(d<=p.to){n+=doneOn(d).length;d=addD(d,1)}return n})();return{v,done:v>=p.target,over:today()>p.to}}

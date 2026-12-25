@@ -4,6 +4,10 @@ Vazifa, fokus va pul bitta ilovada. Telefon brauzerida ochiladi va bosh ekranga 
 
 Manzil: https://xoliqulovsohib1-sys.github.io/Barakat/
 
+## Ilmiy asos
+
+26 ta funksiya 71 ta ilmiy ish koʻrib chiqilib tanlangan. Roʻyxat va manbalar: `src/base.js`, ilovada: Men, Ilmiy asos.
+
 ## Maʼlumot qayerda turadi
 
 Vazifa, fokus va pul yozuvlari faqat foydalanuvchining telefonida (IndexedDB) saqlanadi. Bu repozitoriyda faqat ilova kodi bor.
