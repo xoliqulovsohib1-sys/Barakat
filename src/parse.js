@@ -125,23 +125,25 @@ export function amounts(text){
 export function guessCat(text,kind){
   const s=' '+norm(text)+' ',learn=S.set.learn||{};
   for(const w of Object.keys(learn))if(s.includes(w)){const c=S.cats.get(learn[w]);if(c&&c.kind===kind)return c.id}
-  let best=null;
-  for(const c of list('cats'))if(c.kind===kind)for(const w of (c.words||'').split(' '))if(w.length>1){const i=s.indexOf(w);if(i>0&&/[^\p{L}']/u.test(s[i-1])&&(!best||w.length>best.n))best={id:c.id,n:w.length}}
+  let best=null;const weak=(c,w)=>c.id==='oila'||/^(bolni|kasalxona|do'kon|dokon|magazin|market)/.test(w); // odam va joy nomi: boshqa belgi boʻlsa, u ustun
+  for(const c of list('cats'))if(c.kind===kind)for(const w of (c.words||'').split(' '))if(w.length>1){const i=s.indexOf(w);const q=weak(c,w)?w.length-50:w.length;if(i>0&&/[^\p{L}']/u.test(s[i-1])&&(!best||q>best.n))best={id:c.id,n:q}}
   if(kind==='in'&&!best)return'i_boshqa';return best?best.id:'boshqa';
 }
 const IN=/(kirim|tush(?:di|um|gan)|oylik|maosh|daromad|foyda|bonus|sotdim|sotildi|stipendiya|to'lov qildi|to'lab berdi|keldi|ishlab topdim|qaytarib berdi)/;
 const OUT=/(berdim|to'ladim|toladim|sarfla|ketdi|xarid|sotib|chiqim|xarajat|tashla)/;
 export function kindOf(text){const s=norm(text);
-  if(/qarz/.test(s)){if(/qarz(?:ga|ini|imni)?\s+(?:oldim|olib)|qarz\s+ko'tardim/.test(s))return'borrow';if(/qaytar|uzdi/.test(s))return/(?:berdim|qaytardim|uzdim)/.test(s)?'repayOut':'repayIn';return'lend'}
+  if(/qarz(?!dorli)/.test(s)){if(/qarz(?:ga|ini|imni)?\s+(?:oldim|olib)|qarz\s+ko'tardim/.test(s))return'borrow';if(/qaytar|uzdi/.test(s))return/(?:berdim|qaytardim|uzdim)/.test(s)?'repayOut':'repayIn';return'lend'}
   if(/(o'tkazdim|ko'chirdim|yechdim|yechib oldim)/.test(s)&&/(karta|naqd|hisob)/.test(s))return'transfer';
   if(IN.test(s)&&!/(berdim|to'ladim|toladim|sarfladim|ketdi|xarajat)/.test(s))return'in';
   if(/(\+)\s*\d/.test(s))return'in';return'out'}
+const ORD={birinchi:1,ikkinchi:2,uchinchi:3,"to'rtinchi":4,beshinchi:5,oltinchi:6,yettinchi:7,sakkizinchi:8,"to'qqizinchi":9,"o'ninchi":10,yigirmanchi:20,"o'ttizinchi":30},TEN={"o'n":10,yigirma:20,"o'ttiz":30};
+const ordDate=t=>t.replace(/(?:(o'n|yigirma|o'ttiz)\s+)?([\p{L}']+inchi|yigirmanchi)\s+(?=(?:yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr))/gu,(m,a,b)=>ORD[b]?((a?TEN[a]:0)+ORD[b])+'-':m);
 export function parseMoney(text){
   const am=amounts(text);if(!am.length)return[];
   let segs=[];
   if(am.length===1)segs=[[0,text.length,am[0]]];
-  else{let p=0;am.forEach((x,i)=>{let e=text.length;if(i<am.length-1){const gap=text.slice(x.b,am[i+1].a),m=[...gap.matchAll(/[,;\n]|\.\s|\s+va\s+|\s+keyin\s+/g)];if(m.length)e=x.b+m[m.length-1].index+(/^[,;\n.]/.test(m[m.length-1][0])?1:0);else{const w=gap.match(/^\s*\S+/);e=x.b+(w?w[0].length:0)}}segs.push([p,e,x]);p=e})}
-  let gd=null;const g=norm(text);const dt=t=>{const T=today();if(/kecha(?:gi)?(?![\p{L}'])/u.test(t)&&!/kechasi/.test(t))return addD(T,-1);if(/avvalgi kun|o'tgan kuni|ursi kun/.test(t))return addD(T,-2);const m=t.match(/(\d{1,2})\s*-?\s*(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)/);if(m){let v=iso(new Date(+T.slice(0,4),MONTHS.indexOf(m[2]),+m[1]));if(v>T)v=iso(new Date(+T.slice(0,4)-1,MONTHS.indexOf(m[2]),+m[1]));return v}return null};
+  else{let p=0;am.forEach((x,i)=>{let e=text.length;if(i<am.length-1){const gap=text.slice(x.b,am[i+1].a),m=[...gap.matchAll(/[,;\n]|\.\s|\s+va\s+|\s+keyin\s+/g)];if(m.length)e=x.b+m[m.length-1].index+(/^[,;\n.]/.test(m[m.length-1][0])?1:0);else if(/(?:dim|dik|ketdi|bo'ldi|tushdi|di)\s*$/.test(norm(gap)))e=am[i+1].a;else if(norm(text.slice(p,x.a)).replace(/(?:^|\s)(?:bugun|kecha|men)(?=\s|$)/g,'').trim())e=x.b;else{const w=gap.match(/^\s*\S+/);e=x.b+(w?w[0].length:0)}}segs.push([p,e,x]);p=e})}
+  let gd=null;const g=norm(text);const dt=t0=>{const T=today(),t=ordDate(t0);if(/kecha(?:gi)?(?![\p{L}'])/u.test(t)&&!/kechasi/.test(t))return addD(T,-1);if(/avvalgi kun|o'tgan kuni|ursi kun/.test(t))return addD(T,-2);const m=t.match(/(\d{1,2})\s*-?\s*(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)/);if(m){let v=iso(new Date(+T.slice(0,4),MONTHS.indexOf(m[2]),+m[1]));if(v>T)v=iso(new Date(+T.slice(0,4)-1,MONTHS.indexOf(m[2]),+m[1]));return v}return null};
   gd=dt(g);
   const labs=[...text.matchAll(/(?<=^|\s)@([^\s@#,]+)/g)].map(m=>{const e=list('labels').find(l=>norm(l.name)===norm(m[1]));return e?e.name:m[1]});
   return segs.map(([a,b,x])=>{

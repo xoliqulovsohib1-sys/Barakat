@@ -1,4 +1,4 @@
-import {h,Fragment,af,ui,I,Page,Head,Seg,Grp,Row,Tog,Empty,Btn,Chip,Cal,Swipe,Bar,Bars,Grow,rich,prime,useKb,useState,useEffect,useRef,useMemo} from './ui.jsx';
+import {h,Fragment,af,ui,I,Page,Head,Seg,Grp,Row,Tog,Empty,Btn,Chip,Cal,Swipe,Bar,Bars,Line,Grow,rich,prime,useKb,useState,useEffect,useRef,useMemo} from './ui.jsx';
 import {S,useStore,put,patch,del,list,setting,cat} from './store.js';
 import * as U from './util.js';
 import * as L from './logic.js';
@@ -96,7 +96,7 @@ const PER=[['day','Kun'],['week','Hafta'],['month','Oy'],['quarter','Kvartal'],[
 export const perName=(k,a,b)=>k==='day'?U.fmtDay(a,{full:1,long:1}):k==='week'?`${+a.slice(8)}-${U.MON[+a.slice(5,7)-1]} – ${+b.slice(8)}-${U.MON[+b.slice(5,7)-1]}`:k==='month'?`${U.cap(U.MONTHS[+a.slice(5,7)-1])} ${a.slice(0,4)}`:k==='quarter'?`${Math.floor((+a.slice(5,7)-1)/3)+1}-kvartal ${a.slice(0,4)}`:k==='year'?a.slice(0,4):'Butun davr';
 export function MoneyStats(){
   useStore();const[k,sk]=useState('month'),[o,so]=useState(0),[kd,sd]=useState('out');const[a,b]=L.period(k,o),[pa,pb]=L.period(k,o-1),td=U.today(),pe=o===0?[pb,U.addD(pa,U.diffD(td,a))].sort()[0]:pb,s=L.moneyStats(a,b),p=L.moneyStats(pa,pe);
-  const cs=kd==='out'?s.outCats:s.inCats,ps=kd==='out'?p.outCats:p.inCats,tot=kd==='out'?s.out:s.in,ptot=kd==='out'?p.out:p.in,src=kd==='out'?s.outl:s.inn;
+  const cs=kd==='out'?s.outCats:s.inCats,ps=kd==='out'?p.outCats:p.inCats,line=useMemo(()=>k==='day'?[]:L.balanceLine(U.diffD(a,L.txs().length?L.txs()[L.txs().length-1].date:a)<0?L.txs()[L.txs().length-1].date:a,b),[k,o,s]),tot=kd==='out'?s.out:s.in,ptot=kd==='out'?p.out:p.in,src=kd==='out'?s.outl:s.inn;
   const bars=useMemo(()=>{if(k==='day')return[];const v=(x,y)=>U.sum(src.filter(t=>t.date>=x&&t.date<=y),t=>L.uzs(t.amount,t.cur));
     if(k==='week')return Array.from({length:7},(_,i)=>{const d=U.addD(a,i);return{l:U.DSH[i],f:U.fmtDay(d,{full:1}),v:v(d,d)}});
     if(k==='month')return Array.from({length:+b.slice(8)},(_,i)=>{const d=U.addD(a,i);return{l:i+1,f:U.fmtDay(d,{full:1}),v:v(d,d)}});
@@ -109,8 +109,14 @@ export function MoneyStats(){
     {!cs.length?<Empty ic="chart" t={`Bu davrda ${kd==='out'?'chiqim':'kirim'} yoʻq`}/>:<>
       {bars.length>0&&<div class="card"><Bars data={bars} fmt={v=>U.money(Math.round(v))} c={kd==='out'?'var(--ac)':'var(--green)'}/></div>}
       <Grp t="Turkumlar" right={df!=null&&<small style={{color:'var(--ink2)'}}>{o===0&&k!=='day'?'oldingi davr shu kunidan':'oldingi davrdan'} {Math.abs(Math.round(df*100))}% {df>=0?'koʻp':'kam'}</small>}>{cs.map(c=>{const x=S.cats.get(c.k)||{name:'Turkumsiz',icon:'•'},q=ps.find(y=>y.k===c.k);return<button class="cb" key={c.k} onClick={()=>ui.push(CatView,{id:c.k,a,b,name:perName(k,a,b)})}><div><span class="em">{x.icon}</span><span class="x">{x.name}</span><span class="y">{U.short(c.sum)}<small>{Math.round(c.sum/tot*100)}%</small></span></div><Bar p={c.sum/cs[0].sum} cls="th" c={kd==='out'?'var(--ac)':'var(--green)'}/></button>})}</Grp>
-      <Grp t="Eng katta yozuvlar" cls="tx">{[...src].sort((x,y)=>L.uzs(y.amount,y.cur)-L.uzs(x.amount,x.cur)).slice(0,5).map(t=><TxRow key={t.id} t={t} day/>)}</Grp></>}</Page>;
+      {k==='month'&&<MonthCal a={a} b={b} kd={kd} src={src}/>}
+      <Grp t="Eng katta yozuvlar" cls="tx">{[...src].sort((x,y)=>L.uzs(y.amount,y.cur)-L.uzs(x.amount,x.cur)).slice(0,5).map(t=><TxRow key={t.id} t={t} day/>)}</Grp></>}
+    {k!=='day'&&line.length>1&&<><div class="gh"><h2>Balans oʻzgarishi</h2></div><div class="card"><Line data={line} fmt={v=>hid(U.money(Math.round(v)))} lab={d=>U.fmtDay(d,{full:1})} label="Balans oʻzgarishi"/></div></>}</Page>;
 }
+function MonthCal({a,b,kd,src}){const m=new Map();for(const t of src)m.set(t.date,(m.get(t.date)||0)+L.uzs(t.amount,t.cur));const mx=Math.max(1,...m.values()),td=U.today(),pad=U.dow(a)-1,n=+b.slice(8),c=kd==='out'?'var(--ac)':'var(--green)';
+  return<><div class="gh"><h2>Kalendar</h2></div><div class="card"><div class="mcal">{U.DSH.map(x=><span key={x}>{x}</span>)}{Array.from({length:pad},(_,i)=><i key={'b'+i}/>)}{Array.from({length:n},(_,i)=>{const d=U.addD(a,i),v=m.get(d)||0,p=v?.12+.5*Math.sqrt(v/mx):0;return<button key={d} class={d===td?'td':''} disabled={d>td} style={v?{background:`color-mix(in srgb,${c} ${Math.round(p*100)}%,var(--s1))`}:null} aria-label={`${U.fmtDay(d,{full:1})}: ${U.money(Math.round(v))}`} onClick={()=>ui.push(DayView,{d})}>{i+1}{v>0&&<small>{tiny(v)}</small>}</button>})}</div></div></>}
+const tiny=v=>v>=1e6?(v/1e6).toFixed(v<1e7?1:0).replace('.',',').replace(',0','')+'m':v>=1e3?Math.round(v/1e3)+'k':Math.round(v);
+export function DayView({d}){useStore();const x=L.txBetween(d,d);return<Page title={U.fmtDay(d,{full:1,long:1})}>{x.length?<TxDays a={x}/>:<Empty ic="wallet" t="Bu kunda yozuv yoʻq" b="Yozuv qoʻshish" on={()=>ui.sheet(TxEdit,{init:{kind:'out',date:d},tall:true})}/>}</Page>}
 export function CatView({id,a,b,name}){useStore();const x=L.txBetween(a,b).filter(t=>(t.cat||'boshqa')===id&&(t.kind==='in'||t.kind==='out'));return<Page title={`${cat(id).icon} ${cat(id).name}`} sub={`${name}: ${U.money(Math.round(U.sum(x,t=>L.uzs(t.amount,t.cur))))}`}><TxDays a={x}/></Page>}
 // ---------- qarz ----------
 export function Debts(){

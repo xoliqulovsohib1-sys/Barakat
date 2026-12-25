@@ -97,4 +97,9 @@ export function Bars({data,fmt,ht=132,c='var(--ac)',sel,on,goal,label}){
     <div class="bp" style={{height:ht+"px"}} onPointerLeave={()=>sh(null)}>{goal>0&&<i class="bg" style={{bottom:goal/mx*100+'%'}}/>}{data.map((d,i)=><button key={i} class={cur===i?'on':''} onPointerEnter={()=>sh(i)} onClick={()=>{sh(i);on&&on(i)}} aria-label={`${d.f||d.l}: ${fmt(d.v)}`}><i style={{height:d.v>0?Math.max(2.5,d.v/mx*100)+'%':'0',background:d.c||c}}/></button>)}</div>
     <div class="bx">{data.map((d,i)=><span key={i}>{n<=12||i%Math.ceil(n/7)===0?d.l:''}</span>)}</div></div>;
 }
+export function Line({data,fmt,lab,label}){
+  const[hv,sh]=useState(null),r=useRef(),n=data.length;if(n<2)return null;const vs=data.map(d=>d.v),mn=Math.min(...vs),mx=Math.max(...vs),sp=mx-mn||1,W=320,H=110,x=i=>i/(n-1)*W,y=v=>8+(1-(v-mn)/sp)*(H-16),c=hv!=null?hv:n-1;
+  const p=data.map((d,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(d.v).toFixed(1)}`).join(''),mv=e=>{const b=r.current.getBoundingClientRect();sh(Math.max(0,Math.min(n-1,Math.round((e.clientX-b.left)/b.width*(n-1)))))};
+  return<div class="ln" role="img" aria-label={label}><div class="bt"><b>{fmt(data[c].v)}</b> <span>{lab(data[c].d)}</span></div><div class="lw"><svg ref={r} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" onPointerDown={mv} onPointerMove={mv} onPointerLeave={()=>sh(null)}>{mn<0&&mx>0&&<line x1="0" x2={W} y1={y(0)} y2={y(0)} class="z"/>}<path d={p+`L${W} ${H}L0 ${H}Z`} class="f"/><path d={p} class="s"/><line x1={x(c)} x2={x(c)} y1="0" y2={H} class="v"/></svg><i class="dt" style={{left:x(c)/W*100+'%',top:`calc(${y(data[c].v)/H} * 110px)`}}/></div><div class="lx"><span>{lab(data[0].d)}</span><span>{lab(data[n-1].d)}</span></div></div>;
+}
 export {h,Fragment,render,useState,useEffect,useRef,useMemo,useLayoutEffect};

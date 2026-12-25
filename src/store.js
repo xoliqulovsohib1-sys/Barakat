@@ -42,19 +42,19 @@ export function importAll(o,replace){
 }
 export function wipe(){NAMES.forEach(n=>{write(n,[...S[n].keys()],true);S[n].clear()});setting({...DEFSET,gemini:S.set.gemini});seedCats();bump()}
 export const CATS=[
- ['oziq','Oziq-ovqat','🛒','oziq-ovqat oziq bozor non gosht go\'sht sut meva sabzavot korzinka makro havas magazin do\'kon dokon market tuxum guruch yog\' shakar'],
- ['kafe','Kafe va choyxona','☕','kafe choyxona osh somsa lavash burger kofe qahva tushlik obed obet abed kechki ovqat restoran fastfud choy shashlik pitsa evos oqtepa'],
+ ['oziq','Oziq-ovqat','🛒','oziq-ovqat oziq bozor non gosht go\'sht sut meva sabzavot korzinka makro havas magazin do\'kon dokon market tuxum guruch yog\' shakar ichimlik suv kola'],
+ ['kafe','Kafe va choyxona','☕','kafe choyxona osh somsa lavash burger kofe qahva tushlik obed obet abed kechki ovqat restoran fastfud choy shashlik pitsa evos oqtepa norin patr manti palov osh shaurma xotdog'],
  ['transport','Transport','🚕','taksi taxi yandex metro avtobus benzin zapravka gaz mashina yo\'lkira yo\'l kira moyka parkovka poyezd bilet'],
  ['uy','Uy va kommunal','🏠','kommunal svet elektr gaz suv ijara kvartira uy remont mebel xo\'jalik'],
  ['aloqa','Aloqa va internet','📱','internet telefon paynet simkarta beeline ucell mobiuz uzmobile tarif wifi'],
- ['soglik','Sogʻliq','💊','dorixona dori shifokor doktor klinika analiz stomatolog tish vitamin kasalxona'],
+ ['soglik','Sogʻliq','💊','dorixona dori shifokor doktor klinika analiz stomatolog tish vitamin kasalxona bolnitsa bolnica poliklinika uzi uziga pochka ukol hamshira kapelnitsa rentgen operatsiya massaj retsept'],
  ['talim','Taʼlim va kitob','📚','kitob kurs o\'qish dars darslik repetitor seminar kontrakt'],
  ['kiyim','Kiyim','👕','kiyim ko\'ylak shim poyabzal krossovka kurtka kostyum ximchistka'],
  ['oila','Oila','👪','oila onam onamga dadam dadamga akam ukam singlim bola bolalar oyim'],
  ['ehson','Ehson va sovgʻa','🎁','ehson sadaqa sovg\'a sovga to\'y toyona to\'yona zakot xayriya'],
  ['sport','Sport','🏃','sport zal abonement fitnes yugurish marafon protein'],
  ['dam','Dam olish','🎬','kino dacha sayohat dam olish teatr o\'yin konsert obuna netflix youtube'],
- ['gozallik','Parvarish','✂️','sartarosh sartaroshxona salon soch parfyum kosmetika'],
+ ['gozallik','Parvarish','✂️','sartarosh sartaroshxona salon soch parfyum kosmetika atr atir duxi krem shampun'],
  ['reklama','Reklama','📣','reklama target flayer banner bosmaxona pechat blogger'],
  ['jamoa','Jamoa oyligi','👥','xodim jamoa ustozga ustozlarga administrator kpi avans'],
  ['biznes','Biznes xarajati','💼','biznes ofis arenda jihoz printer kanselyariya server domen hosting servis'],

@@ -1,4 +1,5 @@
 import {h,Fragment,render,ui,I,Layers,Toasts,useState,useEffect} from './ui.jsx';
+import * as P from './parse.js';
 import {S,useStore,init,setting,listeners,list} from './store.js';
 import * as U from './util.js';
 import * as L from './logic.js';
@@ -26,4 +27,4 @@ function App(){
 }
 render(<App/>,document.getElementById('app'));
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});let f=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(f)ui.toast('Yangi versiya tayyor. Ilovani qayta oching');f=true})}
-window.__b={S,L,U,list};
+window.__b={S,L,U,P,list};
