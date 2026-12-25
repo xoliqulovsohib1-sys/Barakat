@@ -87,7 +87,7 @@ export function Swipe({children,left,right,onLeft,onRight}){
   const mv=e=>{const q=s.current;if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;if(!q.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){s.current=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.4)return;q.on=true;try{r.current.setPointerCapture(e.pointerId)}catch(x){}}
     const v=(dx>0&&!onRight)||(dx<0&&!onLeft)?dx*.15:dx;q.v=v;r.current.style.transform=`translateX(${v}px)`;r.current.style.transition='none';const z=v>84?1:v<-84?-1:v>0?.5:-.5;if(z!==m)sm(z)};
   const up=()=>{const q=s.current;s.current=null;if(!q||!q.on)return;r.current.style.transition='';r.current.style.transform='';r.current.dataset.sw='1';setTimeout(()=>{if(r.current)delete r.current.dataset.sw;sm(0)},120);if(q.v>84&&onRight)onRight();else if(q.v<-84&&onLeft)onLeft()};
-  return<div class={`sw ${m>0?'r':m<0?'l':''} ${Math.abs(m)===1?'go':''}`}><span class="swb rr">{right}</span><span class="swb ll">{left}</span><div class="swi" ref={r} onPointerDown={dn} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(r.current.dataset.sw){e.stopPropagation();e.preventDefault()}}}>{children}</div></div>;
+  return<div class={`sw ${m>0?'r':m<0?'l':''} ${Math.abs(m)===1?'full':''}`}><span class="swb rr">{right}</span><span class="swb ll">{left}</span><div class="swi" ref={r} onPointerDown={dn} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} onClickCapture={e=>{if(r.current.dataset.sw){e.stopPropagation();e.preventDefault()}}}>{children}</div></div>;
 }
 export const af=e=>{if(e&&!e._f){e._f=1;e.focus({preventScroll:true})}};
 // ---------- grafiklar ----------
