@@ -34,7 +34,7 @@ mark:['Mark, Gudith, Klocke',2008,'CHI konferensiyasi','UC Irvine, Humboldt','10
 ler09:['Leroy',2009,'Organizational Behavior and Human Decision Processes','Minnesota','10.1016/j.obhdp.2009.04.002','2 ta tajriba','Ishdan ishga oʻtganda diqqatning bir qismi oldingi ishda qolib ketadi.','B'],
 ler18:['Leroy, Glomb',2018,'Organization Science','Washington, Minnesota','10.1287/orsc.2017.1184','4 ta tadqiqot','Toʻxtaganda “qayerdan davom etaman” deb yozib qoʻyish diqqat qoldigʻini kamaytirdi.','B'],
 ward:['Ward va boshqalar',2017,'J. Association for Consumer Research','Texas (Austin), UC San Diego','10.1086/691462','2 ta tajriba','Telefon yonda jim tursa ham fikrning bir qismini band qiladi. Bu natija bahsli.','C'],
-rep22:['Takroriy tajriba',2022,'Acta Psychologica','oldindan roʻyxatdan oʻtgan','10.1016/j.actpsy.2022.103717','Ward tajribasining aniq takrori','Telefon joyi natijaga taʼsir qilmadi.','B'],
+rep22:['Ruiz Pardo, Minda',2022,'Acta Psychologica','Western University','10.1016/j.actpsy.2022.103717','Ward tajribasining aniq takrori','Telefon joyi natijaga taʼsir qilmadi.','B'],
 bott:['Böttger, Poschik, Zierer',2023,'Behavioral Sciences','Augsburg','10.3390/bs13090751','meta-tahlil','Telefondan foydalanish va uning yonda turishi umumiy hisobda diqqatga salbiy taʼsir qiladi.','B'],
 kush:['Kushlev, Dunn',2015,'Computers in Human Behavior','British Columbia','10.1016/j.chb.2014.11.005','124 kishi, 2 hafta','Pochtani kuniga uch marta ochganlarda zoʻriqish kamaydi.','B'],
 fitz:['Fitz va boshqalar',2019,'Computers in Human Behavior','Duke, Georgetown','10.1016/j.chb.2019.07.016','237 kishi','Bildirishnomani kuniga uch marta toʻplab olganlar oʻzini diqqatliroq va unumliroq his qildi.','B'],
@@ -109,15 +109,15 @@ export const JOBS=[
 ['Oy oxirida pul qayerga ketganini bilmayman','pulni nazoratda ushlash','ertangi kundan xotirjamlik','qarzni vaqtida berish',['avval','limit']],
 ['Kechqurun bugun nima qildim, bilmayman','kunning natijasini koʻrish','yaxshi kayfiyatda uxlash','yaqinlarimga vaqt qolishi',['uch','jami','bosh_bosh','hafta']]];
 export const APPS=[
-['one sec','Heidelberg va Max Planck olimlari sinagan','Ilovani ochishdan oldin qisqa toʻxtash va “voz kechish” tugmasi','Yoʻriqnomaga qoʻshildi: brauzer ilovasi boshqa ilovani toʻsa olmaydi','grun'],
+['one sec','Heidelberg va Max Planck olimlari sinagan','Ilovani ochishdan oldin qisqa toʻxtash va “voz kechish” tugmasi','Yoʻriqnomaga kirdi: brauzer boshqa ilovani toʻsa olmaydi','grun'],
 ['WOOP','New York universiteti (G. Oettingen) usuli','Istak, natija, toʻsiq, reja','Maqsad ustasining 1 va 4-qadami','mcii'],
-['stickK','Yale professorlari D. Karlan va I. Ayres asos solgan','Yozma shartnoma, pul garovi, hakam','Jazo va guvoh. Pul ilovadan oʻtmaydi, ehsonni oʻzingiz qilasiz','gine'],
-['Beeminder','Garov va grafik birga','Maqsad chizigʻidan tushsangiz, toʻlaysiz','Har bosqichning sanasi va muddat oʻtganda soʻraladigan savol','bryan'],
+['stickK','Yale professorlari D. Karlan va I. Ayres asos solgan','Yozma shartnoma, pul garovi, hakam','Jazo va guvoh. Ehsonni oʻzingiz qilasiz','gine'],
+['Beeminder','Garov va grafik birga','Rejadan tushsangiz, toʻlaysiz','Bosqich sanasi, muddat oʻtsa savol','bryan'],
 ['Duolingo','Oʻz foydalanuvchilarida doimiy A/B sinov','Seriya, uni “muzlatish”, qaytganga yumshoq munosabat','Zaxira kunlar va qaytish bonusi','sharif'],
 ['Fabulous','Ildizi Duke universitetida','Ertalab va kechki marosimlar','Kunni rejalash va yakunlash oynalari','singh'],
-['Focusmate','Hamroh bilan ishlash','Soati oldindan kelishilgan seans','Olinmadi: buning uchun boshqa foydalanuvchi va server kerak. Oʻrnida guvoh bor','harkin'],
+['Focusmate','Hamroh bilan ishlash','Soati oldindan kelishilgan seans','Olinmadi: server va sherik kerak. Oʻrnida guvoh bor','harkin'],
 ['Forest','Seans davomida oʻsadigan daraxt','Chiqib ketsang, daraxt quriydi','Chiqishni sezish va yigʻilgan ball bilan oʻsadigan daraxt','sail'],
-['Habitica','Rolli oʻyin','Ball, daraja, mukofot doʻkoni','Kattalarga mos koʻrinishda: qahramonsiz, oʻz mukofotlaringiz bilan','sail'],
+['Habitica','Rolli oʻyin','Ball, daraja, mukofot doʻkoni','Qahramonsiz, oʻz mukofotlaringiz bilan','sail'],
 ['Todoist','Vazifalar','Tez yozish, loyiha, teg, muhimlik','Birinchi versiyada olingan','aeon']];
 export const NOT=[
 ['“Iroda kun oxirida tugaydi”','23 laboratoriya 2 141 kishi bilan takrorlaganda taʼsir topilmadi.',['hagg']],
