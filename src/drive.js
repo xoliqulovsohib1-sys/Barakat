@@ -39,7 +39,7 @@ export function totals(){return cached('tot',()=>{const h=days_(),td=today(),c=a
   return{min:h.min,pom:h.pom.length,task:h.task.length,day:h.day.length,best:Math.max(h.streak.length,L.streak().n),streak:L.streak().n,clean:h.clean.length,log:h.log.length,goal:h.goal.length,main:h.main.length,gift:ld.filter(l=>l.kind==='buy').length+list('goals').filter(g=>g.got&&g.reward).length,xp:L.xp(),note:list('days').filter(d=>d.note).length,from:f||null,
     t:{min:L.minOn(td),pom:c(h.pom),task:c(h.task)}}})}
 // oyiga 2 kun himoya: seriya hisobi bilan bir xil qoida
-function joined(p,d,us){if(!p)return false;const g=diffD(d,p)-1;if(g===0)return true;if(g>2)return false;for(let i=1;i<=g;i++){const m=addD(p,i).slice(0,7);us[m]=(us[m]||0)+1;if(us[m]>2)return false}return true}
+function joined(p,d,us){if(!p)return false;const g=diffD(d,p)-1;if(g===0)return true;if(g>60)return false;let k=0;for(let i=1;i<=g;i++){const x=addD(p,i);if(L.light(x))continue;if(++k>2)return false;const m=x.slice(0,7);us[m]=(us[m]||0)+1;if(us[m]>2)return false}return true}
 export function hoursLine(n=90){const td=today(),a=addD(td,-n+1),ss=L.sessions();let v=sum(ss.filter(s=>s.day<a),s=>s.min)/60;const m=new Map();ss.forEach(s=>{if(s.day>=a)m.set(s.day,(m.get(s.day)||0)+s.min/60)});const o=[];for(let d=a;d<=td;d=addD(d,1)){v+=m.get(d)||0;o.push({d,v})}const i=o.findIndex(x=>x.v>0);return i<0?[]:o.slice(Math.max(0,i-1))}
 // ---------- kun gapi ----------
 const DN=['dushanba','seshanba','chorshanba','payshanba','juma','shanba','yakshanba'];

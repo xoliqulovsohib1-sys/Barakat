@@ -103,8 +103,10 @@ export const xp=()=>cached('xp',()=>sum(list('ledger').filter(l=>l.n>0),l=>l.n))
 export const balance=()=>cached('ball',()=>sum(list('ledger'),l=>l.n));
 export const LEVELS=[['Urugʻ',0],['Nihol',300],['Ildiz',800],['Novda',1600],['Daraxt',3000],['Gul',5000],['Meva',8000],['Bogʻ',12000],['Bogʻbon',18000],['Hosil',26000],['Saxovat',36000],['Barakat',50000]];
 export function level(x=xp()){let i=0;while(i+1<LEVELS.length&&x>=LEVELS[i+1][1])i++;const nx=LEVELS[i+1];return{i:i+1,name:LEVELS[i][0],from:LEVELS[i][1],to:nx?nx[1]:null,next:nx?nx[0]:null,p:nx?(x-LEVELS[i][1])/(nx[1]-LEVELS[i][1]):1}}
-export const active=d=>cached('act'+d,()=>sessBetween(d,d).length>0||doneOn(d).length>=3);
-export function streak(){return cached('streak',()=>{let d=today(),n=0,used={},shield=[];if(!active(d))d=addD(d,-1);for(let i=0;i<3650;i++){if(active(d))n++;else{const m=d.slice(0,7);if((used[m]||0)<2&&n>0&&(active(addD(d,-1))||active(addD(d,-2)))){used[m]=(used[m]||0)+1;shield.push(d)}else break}d=addD(d,-1)}const m=today().slice(0,7);return{n,shield,left:2-(used[m]||0)}})}
+export const light=d=>!!(S.days.get(d)||{}).light;
+export const active=d=>cached('act'+d,()=>sessBetween(d,d).length>0||doneOn(d).length>=(light(d)?1:3));
+export const kept=d=>active(d)||light(d); // yengil kun seriyani uzmaydi, lekin kun ham qoʻshmaydi
+export function streak(){return cached('streak',()=>{let d=today(),n=0,used={},shield=[];if(!active(d))d=addD(d,-1);for(let i=0;i<3650;i++){if(active(d))n++;else if(light(d)){d=addD(d,-1);continue}else{const m=d.slice(0,7);if((used[m]||0)<2&&n>0&&(kept(addD(d,-1))||kept(addD(d,-2)))){used[m]=(used[m]||0)+1;shield.push(d)}else break}d=addD(d,-1)}const m=today().slice(0,7);return{n,shield,left:2-(used[m]||0)}})}
 export function weekAvg(){return cached('wavg',()=>{const w=weekStart(today());let ws=[];for(let i=1;i<=4;i++){const a=addD(w,-7*i),b=addD(a,6);const f=sum(sessBetween(a,b),s=>s.min);let t=0;for(let j=0;j<7;j++)t+=doneOn(addD(a,j)).length;if(f||t)ws.push({f,t})}return ws.length?{f:sum(ws,x=>x.f)/ws.length,t:sum(ws,x=>x.t)/ws.length,n:ws.length}:null})}
 export function missions(){const w=weekStart(today()),b=addD(w,6),av=weekAvg();const r5=x=>Math.max(1,Math.round(x/5)*5);
   const f=av?r5(Math.max(100,av.f*1.1)):Math.round(S.set.goalMin*5*.6/10)*10,tk=av?Math.max(5,Math.ceil(av.t*1.1)):15;

@@ -6,7 +6,7 @@ Manzil: https://xoliqulovsohib1-sys.github.io/Barakat/
 
 ## Ilmiy asos
 
-26 ta funksiya 71 ta ilmiy ish koʻrib chiqilib tanlangan. Roʻyxat va manbalar: `src/base.js`, ilovada: Men, Ilmiy asos.
+30 ta funksiya 74 ta ilmiy ish koʻrib chiqilib tanlangan. Roʻyxat va manbalar: `src/base.js`, ilovada: Men, Ilmiy asos.
 
 ## Maʼlumot qayerda turadi
 

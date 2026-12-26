@@ -37,10 +37,10 @@ export function importAll(o,replace){
   if(!o||o.app!=='barakat')throw new Error('Bu Barakat fayli emas');
   let c=0;NAMES.forEach(n=>{if(!Array.isArray(o[n]))return;if(replace&&o[n].length){write(n,[...S[n].keys()],true);S[n].clear()}
     const ok=o[n].filter(r=>r&&typeof r.id==='string');c+=ok.length;putMany(n,ok)});
-  if(o.set&&typeof o.set==='object'){const{gemini,id,...rest}=o.set;setting(rest)}
+  if(o.set&&typeof o.set==='object'){const{gemini,id,...rest}=o.set;if(!replace&&Array.isArray(rest.people)&&S.set.people){const m=new Map(S.set.people.map(p=>[p.id,p]));rest.people.forEach(p=>{const q=m.get(p.id);m.set(p.id,q?{...p,...q,log:[...new Set([...(p.log||[]),...(q.log||[])])].sort()}:p)});rest.people=[...m.values()]}setting(rest)}
   return c;
 }
-export function wipe(){NAMES.forEach(n=>{write(n,[...S[n].keys()],true);S[n].clear()});setting({...DEFSET,gemini:S.set.gemini});seedCats();bump()}
+export function wipe(){NAMES.forEach(n=>{write(n,[...S[n].keys()],true);S[n].clear()});const k=S.set;S.set={id:'main'};setting({...DEFSET,onb:k.onb,gemini:k.gemini,geminiModel:k.geminiModel||'',geminiModels:k.geminiModels});seedCats();bump()}
 export const CATS=[
  ['oziq','Oziq-ovqat','🛒','oziq-ovqat oziq bozor non gosht go\'sht sut meva sabzavot korzinka makro havas magazin do\'kon dokon market tuxum guruch yog\' shakar ichimlik suv kola'],
  ['kafe','Kafe va choyxona','☕','kafe choyxona osh somsa lavash burger kofe qahva tushlik obed obet abed kechki ovqat restoran fastfud choy shashlik pitsa evos oqtepa norin patr manti palov osh shaurma xotdog'],

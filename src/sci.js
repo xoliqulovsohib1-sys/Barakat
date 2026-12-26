@@ -29,7 +29,7 @@ export function vow(g){const u=L.unit(g),f=x=>`${L.fmtGoal(g,x)}${u?' '+u:''}`,n
 export function already(m,filter){if(!['focus','pom','tasks','days'].includes(m))return null;const td=today(),from=td.slice(8)<'11'?addM(monthStart(td),-1):monthStart(td),v=L.goalValue({metric:m,filter,from});return v>=1?{from,v}:null}
 export function dayPace(m,filter){const td=today(),v=L.goalValue({metric:m,filter,from:addD(td,-27)});return v/28}
 // ---------- qaytish ----------
-export function gap(){return cached('gap',()=>{const td=today();let d=addD(td,-1),n=0;while(n<60&&!L.active(d)){n++;d=addD(d,-1)}return n<60?n:0})}
+export function gap(){return cached('gap',()=>{const td=today();let d=addD(td,-1),n=0;while(n<60&&!L.kept(d)){n++;d=addD(d,-1)}return n<60?n:0})}
 export const isBack=()=>gap()>0&&!L.active(today());
 export function comeback(){const td=today();if(gap()>0&&L.active(td)&&!S.ledger.has('back|'+td)){L.earn('back',25,'Qaytganingiz uchun',td);return true}return false}
 // ---------- odat kuchi ----------
