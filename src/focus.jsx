@@ -22,7 +22,8 @@ export function startFocus({taskId=null,len}={}){
 function begin(phase,len,x={}){const n=Date.now();run={phase,len,start:n,end:n+len*6e4,paused:null,leaves:[],away:0,left:null,round:0,...pickRun(),...x};keep();if(phase==='focus')sound();else A.stopAll()}
 const pickRun=()=>run?{taskId:run.taskId,round:run.round}:{};
 const openRun=()=>{if(!document.querySelector('.run'))ui.full(Run)};
-export function boot(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.start){run=r;if(Date.now()>=r.end&&!r.paused&&r.phase==='focus')finish(true);setTimeout(openRun,60)}}catch(e){}}
+export function boot(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.start){run=r;const stale=!r.paused&&Date.now()-r.start-(r.len||25)*6e4-(r.pausedMs||0)>36e5;if(Date.now()>=r.end&&!r.paused&&r.phase==='focus')finish(true);
+  if(stale){run=null;keep();if(r.phase==='focus')setTimeout(()=>ui.toast('Oxirgi fokus seansi saqlandi',null,'timer'),900);return}setTimeout(openRun,60)}}catch(e){}}
 function record(end,full){
   const t=run.taskId&&S.tasks.get(run.taskId);const el=Math.max(0,(end-run.start-(run.pausedMs||0))/6e4),min=Math.round(Math.max(0,Math.min(run.len,el)-run.away/60)*10)/10;
   if(min<1)return null;
